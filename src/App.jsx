@@ -430,14 +430,20 @@ function App() {
 
       let query;
 
-      if (searchType === 'album') {
-        query = `release:"${safeQuery}" AND primarytype:album AND status:official`;
+            if (searchType === 'album') {
+        query = `release:"${safeQuery}" AND status:official`;
+
+        if (safeArtist) {
+          query += ` AND artist:"${safeArtist}"`;
+        }
+      } else if (searchType === 'song') {
+        query = `recording:"${safeQuery}" AND status:official`;
 
         if (safeArtist) {
           query += ` AND artist:"${safeArtist}"`;
         }
       } else {
-        query = `artist:"${safeQuery}" AND primarytype:album AND status:official`;
+        query = `artist:"${safeQuery}" AND status:official`;
       }
 
       const response = await fetch(
@@ -488,7 +494,7 @@ function App() {
       setSearchResults(uniqueResults);
 
       if (uniqueResults.length === 0) {
-        setError('No albums found. Try another album or artist.');
+        setError('No results found. Try another album, song, or artist.');
       }
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.');
@@ -534,12 +540,13 @@ function App() {
           </p>
 
           <form className="search-box" onSubmit={handleSearch}>
-            <select
+                        <select
               value={searchType}
               onChange={(event) => setSearchType(event.target.value)}
               className="search-select"
             >
               <option value="album">Album</option>
+              <option value="song">Song</option>
               <option value="artist">Artist</option>
             </select>
 
@@ -550,11 +557,13 @@ function App() {
               placeholder={
                 searchType === 'album'
                   ? 'Enter album name...'
-                  : 'Enter artist name...'
+                  : searchType === 'song'
+                    ? 'Enter song name...'
+                    : 'Enter artist name...'
               }
             />
 
-            {searchType === 'album' && (
+            {searchType !== 'artist' && (
               <input
                 type="text"
                 value={artistFilter}

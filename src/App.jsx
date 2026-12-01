@@ -461,10 +461,18 @@ function App() {
       const data = await response.json();
 
       const results = (data.releases || []).map((release) => {
-        const artist =
-          release['artist-credit']
-            ?.map((item) => item.name || item.artist?.name || '')
-            .join('') || 'Unknown Artist';
+             const credits = release['artist-credit'] || [];
+     const artist =
+       credits
+         .map((item, index) => {
+           const name = item.name || item.artist?.name || '';
+           if (!name) return '';
+           const isLast = index === credits.length - 1;
+           const join = item.joinphrase || (isLast ? '' : ', ');
+           return `${name}${join}`;
+         })
+         .join('')
+         .trim() || 'Unknown Artist';
 
         const groupId = release['release-group']?.id;
 

@@ -441,7 +441,7 @@ function App() {
       }
 
       const response = await fetch(
-        `/musicbrainz/release/?query=${encodeURIComponent(query)}&fmt=json&limit=40`
+        `/musicbrainz/release?query=${encodeURIComponent(query)}&fmt=json&limit=40`
       );
 
       lastRequestTime.current = Date.now();

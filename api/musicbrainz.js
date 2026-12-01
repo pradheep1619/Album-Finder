@@ -17,17 +17,28 @@ export default async function handler(req, res) {
     search.set(key, Array.isArray(value) ? value[0] : value);
   }
 
+  const url = `https://musicbrainz.org/ws/2/${cleanPath}?${search.toString()}`;
+  const headers = {
+    'User-Agent':
+      'AlbumFinder/1.0 ( https://github.com/pradheep1619/Album-Finder )',
+    Accept: 'application/json',
+  };
+
   try {
-    const response = await fetch(
-      `https://musicbrainz.org/ws/2/${cleanPath}?${search.toString()}`,
-      {
-        headers: {
-          'User-Agent':
-            'AlbumFinder/1.0 ( https://github.com/pradheep1619/Album-Finder )',
-          Accept: 'application/json',
-        },
+    let response;
+
+    // Retry up to 3 times if MusicBrainz temporarily responds with 503 (busy).
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      response = await fetch(url, { headers });
+
+      if (response.status !== 503 || attempt === 2) {
+        break;
       }
-    );
+
+      const retryAfter = Number(response.headers.get('retry-after')) || 1;
+      const delayMs = Math.min(Math.max(retryAfter, 1), 2) * 1100;
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
 
     const body = await response.text();
 

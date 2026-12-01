@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/musicbrainz/:path*",
+      "destination": "/api/musicbrainz?path=:path*"
+    }
+  ]
+}
